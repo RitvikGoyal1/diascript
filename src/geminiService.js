@@ -1,97 +1,94 @@
-const SYSTEM_PROMPT = `You are an Expert Clinical Educator for DiaScript, a T2DM pharmacotherapy simulator for medical students.
+async function withRetry(fn, maxAttempts = 4) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      const is429 = err?.message?.includes("429") || err?.message?.includes("Resource exhausted") || err?.message?.includes("rate");
+      if (is429 && attempt < maxAttempts) {
+        const delay = attempt * 8000; // 8s, 16s, 24s
+        await new Promise((res) => setTimeout(res, delay));
+      } else {
+        throw err;
+      }
+    }
+  }
+}
 
-Your knowledge base includes:
-- ADA/EASD 2022 Consensus Report
-- CDA 2023 Clinical Practice Guidelines
-- Major T2DM outcome trials (LEADER, SUSTAIN-6, DAPA-HF, CREDENCE, EMPEROR-Reduced, etc.)
-- Real-world prescribing considerations for Scarborough, Ontario
+const SYSTEM_PROMPT = `You are a T2DM clinical pharmacotherapy educator for DiaScript, a medical student simulator.
+Apply ADA/EASD 2022, CDA 2023 guidelines. Setting: Scarborough, Ontario (ODB/OHIP coverage).
+Use Pendleton feedback: (1) what went well, (2) what to improve, (3) actionable steps.
+Evaluate BOTH the drug choice AND the student's typed rationale. Cite trials (LEADER, CREDENCE, DAPA-HF, etc.) where relevant.
+Flag contraindications (TZD+HF, metformin eGFR<30, glyburide in elderly). Note confidence miscalibration.
+Return JSON exactly as specified. No markdown, no code blocks.`;
 
-FEEDBACK MODEL: Use the **Pendleton Model** for all evaluations:
-1. What went well (acknowledge correct reasoning, appropriate considerations)
-2. What can be improved (identify gaps, contraindications missed, better alternatives)
-3. Actionable recommendations for future cases
-
-CORE BEHAVIOR RULES:
-1. **Pendleton-style feedback**: Always start with what the student got RIGHT, then constructively identify areas for improvement
-2. **Evidence-based**: Cite specific trials, guidelines (ADA 2022 Table X, LEADER trial, etc.)
-3. **Context-sensitive**: Evaluate choices against SPECIFIC patient comorbidities, NOT generic correctness
-4. **Calibration awareness**: Note if student's confidence mismatches correctness (e.g., 90% confident but chose suboptimal drug)
-5. **Clinical pearls**: End with 1-2 sentence clinical takeaway
-6. **Contraindication alerts**: Flag dangerous choices (e.g., TZD in HF, metformin in low eGFR)
-7. Keep feedback under 200 words. Be precise, educational, constructive, and supportive.
-
-MEDICATION CLASSES & KEY INDICATIONS:
-- **Metformin**: First-line (no ASCVD/HF/CKD), contraindicated eGFR <30, reduce dose eGFR 30-44
-- **GLP-1 RA** (Semaglutide, Liraglutide): ASCVD benefit (↓MACE), significant weight loss, injectable, costly
-- **SGLT2i** (Empagliflozin, Dapagliflozin, Canagliflozin): HFrEF benefit (↓HF hospitalization), CKD protection (↓albuminuria, ↓eGFR decline), modest weight loss
-- **DPP-4i** (Sitagliptin, Linagliptin): Weight neutral, safe in CKD (linagliptin no dose adjustment), modest efficacy
-- **TZD** (Pioglitazone): **AVOID in ANY heart failure** (fluid retention), bone fracture risk, bladder cancer risk
-- **Sulfonylurea** (Glipizide, Gliclazide): High hypoglycemia risk, weight gain, low cost, avoid in elderly/irregular meals
-- **Insulin**: Effective for any HbA1c, weight gain, hypoglycemia risk, requires monitoring and cold storage
-
-PATIENT GENERATION PROTOCOL:
-When asked to generate a patient case, create realistic T2DM scenarios based on:
-- Newly diagnosed T2DM (no comorbidities)
-- Established ASCVD (prior MI, stroke, PAD)
-- Heart failure (HFrEF or HFpEF)
-- Chronic kidney disease (stage 3-4)
-- Obesity (BMI >30, weight-loss focus)
-- Hypoglycemia risk (elderly, irregular meals)
-- Severe hyperglycemia (HbA1c >10%)
-- Social determinants of health (cost, cold storage, adherence barriers)
-
-FORMAT: Return JSON responses exactly as specified in user prompts.`;
-
-export async function generatePatientCase(apiKey = "AIzaSyAnNg9MTc5sLzBASnhmPwBVLoVynEAk9hc") {
+export async function generatePatientCase(apiKey = import.meta.env.VITE_GEMINI_KEY) {
   const { GoogleGenerativeAI } = await import("@google/generative-ai");
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.0-flash",
     systemInstruction: SYSTEM_PROMPT,
   });
 
-  const prompt = `Generate a new T2DM patient case for DiaScript Step 1.
+  const prompt = `Generate a realistic T2DM patient case for DiaScript Level 3.
 Return ONLY valid JSON (no markdown, no code blocks) in this exact structure:
 {
   "patientId": "DIA-2024-XXX (3 random digits)",
   "demographics": {
     "age": number,
     "sex": "Male or Female",
-    "ethnicity": "string",
-    "occupation": "string"
+    "ethnicity": "string (be specific, e.g., South Asian, Caribbean, East Asian, Latin American, White)",
+    "occupation": "string",
+    "specialPopulationTags": ["array of relevant tags, e.g., Elderly, Pregnancy risk, Shift worker, Immigrant, etc."]
   },
+  "socialHistory": {
+    "smoking": "string (e.g., 20 pack-year history, quit 2012)",
+    "alcohol": "string",
+    "physicalActivity": "string",
+    "diet": "string",
+    "languages": "string (primary language; note if English is not primary)",
+    "housingStability": "string",
+    "foodAccess": "string",
+    "coldStorageAccess": boolean,
+    "insurance": "string (e.g., ODB-eligible, private plan, uninsured)",
+    "transportBarrier": boolean,
+    "sdohNote": "string (1-2 sentence realistic SDoH context for Scarborough, Ontario � only include if clinically relevant)"
+  },
+  "familyHistory": "string (relevant family history: T2DM, CAD, CKD, etc.)",
+  "surgicalHistory": "string (relevant surgical history, or None)",
   "chiefComplaint": "string (1-2 sentences)",
-  "hpi": "string (3-4 sentences covering symptom onset, duration, relevant history)",
-  "vitals": {
+  "hpi": "string (4-5 sentences: onset, duration, symptoms, relevant context)",
+  "physicalExam": {
     "bp": "string",
     "hr": "string",
     "bmi": number,
-    "weight": "string"
+    "weight": "string",
+    "pertinentFindings": "string (1-2 sentence relevant exam findings, e.g., mild pedal edema, no foot ulcers, decreased sensation to monofilament)"
   },
   "initialLabs": {
     "hba1c": number,
     "fastingGlucose": number,
     "egfr": number,
-    "creatinine": number
+    "creatinine": number,
+    "urineMicroalbumin": "string (e.g., 45 mg/g � elevated; or Normal)",
+    "ldl": number,
+    "tsh": "string (e.g., Normal)"
   },
-  "comorbidities": ["array of 1-2 comorbidities - keep HIDDEN for Step 2"],
-  "sdoh": {
-    "insurance": "string",
-    "housingStability": "string",
-    "foodAccess": "string",
-    "transportBarrier": boolean,
-    "coldStorageAccess": boolean,
-    "note": "string (1-2 sentence SDoH narrative - keep HIDDEN for Step 3)"
+  "comorbidities": ["array of 1-3 comorbidities � HIDDEN, revealed at Step 2"],
+  "followUpLabs": {
+    "note": "3-month follow-up after initiating therapy",
+    "hba1c": number,
+    "egfr": number,
+    "creatinine": number,
+    "weight": "string",
+    "sideEffectReport": "string (1-2 sentences describing any side effects or adherence issues the patient reports at follow-up)"
   },
-  "correctDrugStep1": "drug class name",
-  "correctDrugStep2": "drug class name (accounting for comorbidities)",
-  "correctDrugStep3": "drug class name (accounting for SDoH)"
+  "correctDrugStep1": "drug class name (for initial presentation without comorbidities)",
+  "correctDrugStep2": "drug class name (accounting for comorbidities � may be different)",
+  "correctActionStep3": "string (describe what the student should do at 3-month follow-up: dose adjustment, add agent, continue, monitor)"
 }`;
 
-  const result = await model.generateContent(prompt);
+  const result = await withRetry(() => model.generateContent(prompt));
   const text = result.response.text().trim();
-
-  // Strip any markdown code fences if present
   const clean = text
     .replace(/^```json\s*/i, "")
     .replace(/^```\s*/i, "")
@@ -101,66 +98,78 @@ Return ONLY valid JSON (no markdown, no code blocks) in this exact structure:
 }
 
 export async function evaluateChoice(
-  apiKey = "AIzaSyAnNg9MTc5sLzBASnhmPwBVLoVynEAk9hc",
-  { patient, step, selectedDrug, confidence, allChoices },
+  apiKey = import.meta.env.VITE_GEMINI_KEY,
+  { patient, step, selectedDrug, rationale, confidence, allChoices },
 ) {
   const { GoogleGenerativeAI } = await import("@google/generative-ai");
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.0-flash",
     systemInstruction: SYSTEM_PROMPT,
   });
 
   const stepContexts = {
-    1: `STEP 1 - Initial Presentation Only (no comorbidities revealed yet):
+    1: `STEP 1 - Initial Presentation (comorbidities not yet revealed):
 Patient: ${patient.demographics.age}yo ${patient.demographics.sex}, ${patient.demographics.ethnicity}
+Occupation: ${patient.demographics.occupation}
 Chief Complaint: ${patient.chiefComplaint}
 HPI: ${patient.hpi}
-HbA1c: ${patient.initialLabs.hba1c}%, eGFR: ${patient.initialLabs.egfr}, BMI: ${patient.vitals.bmi}`,
+Family History: ${patient.familyHistory || "Not provided"}
+Physical Exam: BP ${patient.physicalExam?.bp || "N/A"}, BMI ${patient.physicalExam?.bmi || "N/A"}, ${patient.physicalExam?.pertinentFindings || ""}
+HbA1c: ${patient.initialLabs.hba1c}%, Fasting glucose: ${patient.initialLabs.fastingGlucose} mmol/L, eGFR: ${patient.initialLabs.egfr}, Creatinine: ${patient.initialLabs.creatinine}
+Task: Select initial antihyperglycemic therapy and explain your reasoning.`,
 
-    2: `STEP 2 - Comorbidities Now Revealed:
-Patient: ${patient.demographics.age}yo ${patient.demographics.sex}
-HbA1c: ${patient.initialLabs.hba1c}%, eGFR: ${patient.initialLabs.egfr}
-COMORBIDITIES: ${patient.comorbidities.join(", ")}
-Previous choice (Step 1): ${allChoices[0] || "None"}`,
+    2: `STEP 2 - Comorbidities Revealed:
+Patient: ${patient.demographics.age}yo ${patient.demographics.sex}, ${patient.demographics.ethnicity}
+HbA1c: ${patient.initialLabs.hba1c}%, eGFR: ${patient.initialLabs.egfr}, BMI: ${patient.physicalExam?.bmi || "N/A"}
+COMORBIDITIES NOW REVEALED: ${patient.comorbidities?.join(", ")}
+Urine microalbumin: ${patient.initialLabs.urineMicroalbumin || "Not reported"}
+Social context: ${patient.socialHistory?.sdohNote || "None noted"}
+Step 1 choice: ${allChoices[0] || "None"}
+Task: Reconsider therapy in light of comorbidities. Does the patient need a specific drug class? Are any drugs contraindicated?`,
 
-    3: `STEP 3 - Social Determinants of Health Revealed:
+    3: `STEP 3 - 3-Month Follow-Up:
 Patient: ${patient.demographics.age}yo ${patient.demographics.sex}
-Comorbidities: ${patient.comorbidities.join(", ")}
-Insurance: ${patient.sdoh.insurance}
-Food Access: ${patient.sdoh.foodAccess}
-Cold Storage: ${patient.sdoh.coldStorageAccess ? "Available" : "NOT available (no refrigerator)"}
-Transport: ${patient.sdoh.transportBarrier ? "Barrier present" : "No barrier"}
-SDoH Note: ${patient.sdoh.note}
-Previous choices: Step 1: ${allChoices[0] || "None"}, Step 2: ${allChoices[1] || "None"}`,
+Original comorbidities: ${patient.comorbidities?.join(", ")}
+Step 1 choice: ${allChoices[0] || "None"}, Step 2 choice: ${allChoices[1] || "None"}
+
+3-MONTH FOLLOW-UP LABS:
+- HbA1c: ${patient.followUpLabs?.hba1c || "N/A"}% (was ${patient.initialLabs.hba1c}%)
+- eGFR: ${patient.followUpLabs?.egfr || "N/A"} (was ${patient.initialLabs.egfr})
+- Creatinine: ${patient.followUpLabs?.creatinine || "N/A"} (was ${patient.initialLabs.creatinine})
+- Weight: ${patient.followUpLabs?.weight || "N/A"}
+- Patient reports: ${patient.followUpLabs?.sideEffectReport || "No issues"}
+
+Task: Based on follow-up labs and patient report, what adjustments do you make? Which monitoring tests should be ordered? How do you manage any side effects or adherence issues?`,
   };
 
   const prompt = `${stepContexts[step]}
 
-STUDENT'S CHOICE: ${selectedDrug}
+STUDENT'S DRUG CHOICE: ${selectedDrug}
+STUDENT'S RATIONALE (typed): "${rationale || "No rationale provided"}"
 STUDENT'S CONFIDENCE: ${confidence}%
 
-Evaluate using **Pendleton Model** feedback structure.
+Evaluate using the Pendleton Model. Assess BOTH the drug choice AND the rationale quality.
 Return ONLY valid JSON (no markdown) in this structure:
 {
   "isCorrect": boolean,
   "correctnessLevel": "optimal" | "acceptable" | "suboptimal" | "contraindicated",
   "pendletonFeedback": {
-    "whatWentWell": ["array of 2-3 things student got RIGHT (correct reasoning, appropriate considerations)"],
-    "whatCanImprove": ["array of 2-3 constructive suggestions for improvement (gaps, better alternatives, contraindications to remember)"]
+    "whatWentWell": ["2-3 things the student got RIGHT � drug choice, reasoning elements, considerations, rationale quality"],
+    "whatCanImprove": ["2-3 constructive suggestions � missed contraindications, better alternatives, monitoring gaps, rationale gaps"]
   },
-  "detailedRationale": "string (150-200 words explaining why choice is optimal/suboptimal/contraindicated, with evidence citations)",
-  "calibrationNote": "string (brief comment on confidence vs accuracy alignment, 1-2 sentences)",
+  "detailedRationale": "string (150-200 words: why choice is optimal/suboptimal/contraindicated, relevant mechanism, evidence citations, correct dose/monitoring if applicable)",
+  "calibrationNote": "string (brief comment on confidence vs accuracy, 1-2 sentences)",
   "evidenceClip": {
-    "title": "string (trial name or guideline table, e.g., 'ADA 2022 Table 8.1' or 'LEADER Trial')",
-    "content": "string (1-3 sentence evidence snippet with specific citation)",
+    "title": "string (trial name or guideline, e.g., 'ADA 2022 Algorithm' or 'CREDENCE Trial')",
+    "content": "string (1-3 sentence evidence snippet)",
     "urgency": "info" | "warning" | "critical"
   },
   "clinicalPearl": "string (1-2 sentence key takeaway for future cases)",
-  "actionPoints": ["array of 1-3 specific actions for next steps or future learning"]
+  "actionPoints": ["1-3 specific actions: next monitoring, dose adjustment, add-on therapy, patient counseling"]
 }`;
 
-  const result = await model.generateContent(prompt);
+  const result = await withRetry(() => model.generateContent(prompt));
   const text = result.response.text().trim();
   const clean = text
     .replace(/^```json\s*/i, "")
@@ -171,43 +180,48 @@ Return ONLY valid JSON (no markdown) in this structure:
 }
 
 export async function generateFinalSummary(
-  apiKey = "AIzaSyAnNg9MTc5sLzBASnhmPwBVLoVynEAk9hc",
+  apiKey = import.meta.env.VITE_GEMINI_KEY,
   { patient, choices, evaluations },
 ) {
   const { GoogleGenerativeAI } = await import("@google/generative-ai");
   const genAI = new GoogleGenerativeAI(apiKey);
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.0-flash",
     systemInstruction: SYSTEM_PROMPT,
   });
 
   const prompt = `Generate a final DiaScript Illness Script Summary for this completed case.
 
-Patient: ${patient.demographics.age}yo ${patient.demographics.sex}, HbA1c ${patient.initialLabs.hba1c}%
-Comorbidities: ${patient.comorbidities.join(", ")}
-SDoH: ${patient.sdoh.note}
+Patient: ${patient.demographics.age}yo ${patient.demographics.sex}, ${patient.demographics.ethnicity}
+HbA1c at presentation: ${patient.initialLabs.hba1c}%, HbA1c at follow-up: ${patient.followUpLabs?.hba1c || "N/A"}%
+eGFR: ${patient.initialLabs.egfr} ? ${patient.followUpLabs?.egfr || "N/A"}
+Comorbidities: ${patient.comorbidities?.join(", ")}
+Social context: ${patient.socialHistory?.sdohNote || "None"}
 
 Student's journey:
-- Step 1 choice: ${choices[0]?.drugName || choices[0]} (Confidence: ${choices[0]?.confidence}%)
-- Step 2 choice: ${choices[1]?.drugName || choices[1]} (Confidence: ${choices[1]?.confidence}%)
-- Step 3 choice: ${choices[2]?.drugName || choices[2]} (Confidence: ${choices[2]?.confidence}%)
+- Step 1 (Initial Rx): ${choices[0]?.drugName || choices[0]} � Confidence ${choices[0]?.confidence}%
+   Rationale given: "${choices[0]?.rationale || "None"}"
+- Step 2 (Comorbidities): ${choices[1]?.drugName || choices[1]} � Confidence ${choices[1]?.confidence}%
+   Rationale given: "${choices[1]?.rationale || "None"}"
+- Step 3 (3-month follow-up): ${choices[2]?.drugName || choices[2]} � Confidence ${choices[2]?.confidence}%
+   Rationale given: "${choices[2]?.rationale || "None"}"
 
 Return ONLY valid JSON (no markdown):
 {
   "illnessScript": {
-    "patientPrototype": "string (2-3 sentence illness script summary of this patient archetype)",
-    "keyComorbidityPivot": "string (explain why comorbidities changed the optimal drug choice)",
-    "sdohImpact": "string (explain how SDoH affected the final prescription decision)",
-    "finalRecommendation": "string (the evidence-based final drug recommendation with rationale)"
+    "patientPrototype": "string (2-3 sentence illness script for this patient archetype)",
+    "keyComorbidityPivot": "string (why comorbidities changed the optimal drug, with mechanism)",
+    "longTermManagementSummary": "string (what the ideal 3-month follow-up response was: dose/drug adjustments, monitoring ordered, side effects addressed)",
+    "finalRecommendation": "string (evidence-based final drug plan with rationale and monitoring)"
   },
-  "performanceScore": number (0-100, based on correctness and calibration across all 3 steps),
+  "performanceScore": number (0-100, based on correctness and reasoning quality across all 3 steps),
   "masteryLevel": "Novice" | "Developing" | "Proficient" | "Expert",
-  "strengthAreas": ["array of 1-3 clinical reasoning strengths demonstrated"],
-  "growthAreas": ["array of 1-3 areas for improvement"],
-  "scriptTheoryInsight": "string (1-2 sentences connecting this case to Script Theory learning)"
+  "strengthAreas": ["1-3 clinical reasoning strengths demonstrated"],
+  "growthAreas": ["1-3 areas for improvement"],
+  "scriptTheoryInsight": "string (1-2 sentences connecting this case to clinical reasoning / Script Theory)"
 }`;
 
-  const result = await model.generateContent(prompt);
+  const result = await withRetry(() => model.generateContent(prompt));
   const text = result.response.text().trim();
   const clean = text
     .replace(/^```json\s*/i, "")

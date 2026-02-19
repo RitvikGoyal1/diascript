@@ -98,12 +98,12 @@ export const STEP_CONFIG = [
   {
     step: 3,
     label: "Step 3",
-    title: "SDoH Barriers Revealed",
-    description: "Social determinants impact the prescription",
-    icon: "🏘️",
+    title: "3-Month Follow-Up",
+    description: "Labs returned — adjust long-term management",
+    icon: "🔬",
     color: "#059669",
     bgColor: "#ecfdf5",
     instruction:
-      "Social determinants of health have been revealed. Consider affordability, storage, and administration when selecting the final prescription.",
+      "Three months later: the patient returns with follow-up labs. Review A1c, eGFR, creatinine, weight, and any side effects. Adjust therapy, order appropriate monitoring, and manage any emerging issues.",
   },
 ];

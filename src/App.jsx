@@ -1,8 +1,7 @@
 import { useState, useCallback } from "react";
 import "./index.css";
-import ApiKeySetup, { DEMO_KEY } from "./components/ApiKeySetup";
 import Level1Sandbox from "./components/Level1Sandbox";
-import Level2ComingSoon from "./components/Level2ComingSoon";
+import Level2Sandbox from "./components/Level2Sandbox";
 import PatientChart from "./components/PatientChart";
 import DrugSelector from "./components/DrugSelector";
 import ConfidenceMeter from "./components/ConfidenceMeter";
@@ -23,6 +22,7 @@ const INITIAL_STATE = {
   completedSteps: [],
   selectedDrug: null,
   confidence: 50,
+  rationale: "",
   reasoningLog: [],
   evidenceClips: [],
   choices: [],
@@ -32,17 +32,12 @@ const INITIAL_STATE = {
   phase: "idle", // idle | active | complete
 };
 
+const API_KEY = import.meta.env.VITE_GEMINI_KEY;
+
 export default function App() {
-  const [apiKey, setApiKey] = useState(
-    () => sessionStorage.getItem("ds_api_key") || "",
-  );
+  const apiKey = API_KEY;
   const [currentLevel, setCurrentLevel] = useState(null); // null = home, "level1", "level2", "level3"
   const [state, setState] = useState(INITIAL_STATE);
-
-  const handleKeySubmit = useCallback((key) => {
-    sessionStorage.setItem("ds_api_key", key);
-    setApiKey(key);
-  }, []);
 
   const startNewCase = useCallback(async () => {
     setState({ ...INITIAL_STATE, loading: true, phase: "active" });
@@ -71,6 +66,7 @@ export default function App() {
       currentStep,
       selectedDrug,
       confidence,
+      rationale,
       reasoningLog,
       evidenceClips,
       choices,
@@ -87,6 +83,7 @@ export default function App() {
         step: currentStep,
         selectedDrug: drugObj.name,
         confidence,
+        rationale,
         allChoices: allChoiceNames,
       });
 
@@ -95,10 +92,11 @@ export default function App() {
         drugId: selectedDrug,
         drugName: drugObj.name,
         confidence,
+        rationale,
         evaluation,
       };
 
-      const newChoices = [...choices, { drugName: drugObj.name, confidence }];
+      const newChoices = [...choices, { drugName: drugObj.name, confidence, rationale }];
       const newClips = evaluation.evidenceClip
         ? [...evidenceClips, { ...evaluation.evidenceClip, step: currentStep }]
         : evidenceClips;
@@ -133,6 +131,7 @@ export default function App() {
           currentStep: currentStep + 1,
           selectedDrug: null,
           confidence: 50,
+          rationale: "",
           loading: false,
         }));
       }
@@ -148,11 +147,6 @@ export default function App() {
   const handleRestart = useCallback(() => {
     setState(INITIAL_STATE);
   }, []);
-
-  // Not logged in
-  if (!apiKey) {
-    return <ApiKeySetup onKeySubmit={handleKeySubmit} />;
-  }
 
   // Home screen - select level
   if (currentLevel === null) {
@@ -172,16 +166,6 @@ export default function App() {
               </span>
             </div>
           </div>
-
-          <button
-            onClick={() => {
-              sessionStorage.removeItem("ds_api_key");
-              setApiKey("");
-            }}
-            className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors"
-          >
-            Logout
-          </button>
         </header>
 
         <main className="max-w-6xl mx-auto p-4 md:p-6">
@@ -232,7 +216,7 @@ export default function App() {
             </div>
 
             {/* Level 2 */}
-            <div className="bg-white rounded-xl border-2 border-blue-200 shadow-lg opacity-60 cursor-not-allowed">
+            <div className="bg-white rounded-xl border-2 border-blue-200 shadow-lg hover:shadow-xl hover:scale-105 transition-all">
               <div className="bg-linear-to-r from-blue-500 to-sky-600 p-6 rounded-t-lg">
                 <div className="text-5xl mb-2">📋</div>
                 <h2 className="text-2xl font-black text-white">Level 2</h2>
@@ -244,19 +228,22 @@ export default function App() {
                   Analyze clinical scenarios and optimize therapy.
                 </p>
                 <div className="space-y-2 mb-6">
-                  <div className="flex items-center gap-2 text-sm text-slate-400">
-                    <span>○</span> Multi-drug scenarios
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <span>✓</span> Drug family deep-dives
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-400">
-                    <span>○</span> Comorbidity matching
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <span>✓</span> Comorbidity matching
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-slate-400">
-                    <span>○</span> Interactive cases
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <span>✓</span> Dosing &amp; side effects reference
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <span>✓</span> Quick reference table
                   </div>
                 </div>
                 <button
                   onClick={() => setCurrentLevel("level2")}
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg transition-colors"
+                  className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition-colors"
                 >
                   Enter Level 2 →
                 </button>
@@ -330,15 +317,6 @@ export default function App() {
             </span>
           </div>
 
-          <button
-            onClick={() => {
-              sessionStorage.removeItem("ds_api_key");
-              setApiKey("");
-            }}
-            className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors"
-          >
-            Logout
-          </button>
         </header>
 
         <Level1Sandbox />
@@ -346,7 +324,7 @@ export default function App() {
     );
   }
 
-  // Level 2 - Coming Soon
+  // Level 2
   if (currentLevel === "level2") {
     return (
       <div className="min-h-screen bg-linear-to-br from-orange-50 via-amber-50 to-yellow-50">
@@ -366,18 +344,9 @@ export default function App() {
             </span>
           </div>
 
-          <button
-            onClick={() => {
-              sessionStorage.removeItem("ds_api_key");
-              setApiKey("");
-            }}
-            className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors"
-          >
-            Logout
-          </button>
         </header>
 
-        <Level2ComingSoon />
+        <Level2Sandbox />
       </div>
     );
   }
@@ -390,6 +359,7 @@ export default function App() {
       completedSteps,
       selectedDrug,
       confidence,
+      rationale,
       reasoningLog,
       evidenceClips,
       loading,
@@ -401,13 +371,6 @@ export default function App() {
 
     return (
       <div className="min-h-screen bg-[#f0f4f8]">
-        {/* Demo Mode Banner */}
-        {apiKey === DEMO_KEY && (
-          <div className="bg-amber-400 text-amber-900 text-xs font-semibold text-center py-1.5 px-4">
-            🧪 Demo Mode — hardcoded patient case (Ms. Rivera). Connect a Gemini
-            API key for live AI-generated cases.
-          </div>
-        )}
         {/* Top Nav */}
         <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-3">
@@ -444,15 +407,6 @@ export default function App() {
                   New Case
                 </button>
               ) : null}
-              <button
-                onClick={() => {
-                  sessionStorage.removeItem("ds_api_key");
-                  setApiKey("");
-                }}
-                className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors"
-              >
-                Logout
-              </button>
             </div>
           </div>
         </header>
@@ -539,6 +493,20 @@ export default function App() {
             </div>
           )}
 
+          {/* Loading — generating patient */}
+          {phase === "active" && !patient && (
+            <div className="flex items-center justify-center min-h-[70vh]">
+              <div className="text-center">
+                <svg className="animate-spin h-12 w-12 text-purple-500 mx-auto mb-4" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+                </svg>
+                <p className="text-slate-600 font-semibold text-lg">Generating patient case…</p>
+                <p className="text-slate-400 text-sm mt-1">AI is creating a realistic T2DM scenario</p>
+              </div>
+            </div>
+          )}
+
           {/* Active simulation */}
           {(phase === "active" || phase === "complete") && patient && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
@@ -571,6 +539,53 @@ export default function App() {
                   </p>
                 </div>
 
+                {/* Step 3: Follow-Up Labs Card */}
+                {currentStep === 3 && patient?.followUpLabs && (
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-base">🔬</span>
+                      <span className="font-bold text-sm text-emerald-800">
+                        3-Month Follow-Up Results
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs mb-2">
+                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                        <span className="text-slate-400 block">HbA1c</span>
+                        <span className="font-bold text-slate-800">
+                          {patient.followUpLabs.hba1c}%
+                        </span>
+                        <span className="text-slate-400 ml-1">(was {patient.initialLabs.hba1c}%)</span>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                        <span className="text-slate-400 block">eGFR</span>
+                        <span className="font-bold text-slate-800">
+                          {patient.followUpLabs.egfr}
+                        </span>
+                        <span className="text-slate-400 ml-1">(was {patient.initialLabs.egfr})</span>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                        <span className="text-slate-400 block">Creatinine</span>
+                        <span className="font-bold text-slate-800">
+                          {patient.followUpLabs.creatinine}
+                        </span>
+                        <span className="text-slate-400 ml-1">(was {patient.initialLabs.creatinine})</span>
+                      </div>
+                      <div className="bg-white rounded-lg p-2 border border-emerald-100">
+                        <span className="text-slate-400 block">Weight</span>
+                        <span className="font-bold text-slate-800">
+                          {patient.followUpLabs.weight}
+                        </span>
+                      </div>
+                    </div>
+                    {patient.followUpLabs.sideEffectReport && (
+                      <p className="text-xs text-emerald-800 bg-white border border-emerald-100 rounded-lg p-2">
+                        <span className="font-semibold">Patient reports: </span>
+                        {patient.followUpLabs.sideEffectReport}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {/* Drug Selector */}
                 <div className="bg-white rounded-xl border border-slate-200 p-4">
                   <DrugSelector
@@ -580,6 +595,26 @@ export default function App() {
                     }
                     disabled={loading}
                   />
+                </div>
+
+                {/* Rationale Input */}
+                <div className="bg-white rounded-xl border border-slate-200 p-4">
+                  <label className="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                    Your Clinical Rationale
+                  </label>
+                  <textarea
+                    placeholder="Explain your reasoning — mechanism of action, why this drug fits the patient's profile, comorbidities considered, contraindications ruled out, monitoring plan…"
+                    value={rationale}
+                    onChange={(e) =>
+                      setState((s) => ({ ...s, rationale: e.target.value }))
+                    }
+                    disabled={loading}
+                    rows={4}
+                    className="w-full border border-slate-200 rounded-xl p-3 text-sm text-slate-700 resize-none focus:outline-none focus:ring-2 focus:ring-purple-400 disabled:opacity-50 disabled:bg-slate-50"
+                  />
+                  <p className="text-xs text-slate-400 mt-1">
+                    AI will evaluate both your drug choice AND your reasoning.
+                  </p>
                 </div>
 
                 {/* Confidence Meter */}
@@ -611,6 +646,7 @@ export default function App() {
                           step: currentStep,
                           selectedDrug: drugObj.name,
                           confidence,
+                          rationale,
                           allChoices: allChoiceNames,
                         });
 
@@ -619,12 +655,13 @@ export default function App() {
                           drugId: selectedDrug,
                           drugName: drugObj.name,
                           confidence,
+                          rationale,
                           evaluation,
                         };
 
                         const newChoices = [
                           ...state.choices,
-                          { drugName: drugObj.name, confidence },
+                          { drugName: drugObj.name, confidence, rationale },
                         ];
                         const newClips = evaluation.evidenceClip
                           ? [
@@ -668,6 +705,7 @@ export default function App() {
                             currentStep: currentStep + 1,
                             selectedDrug: null,
                             confidence: 50,
+                            rationale: "",
                             loading: false,
                           }));
                         }

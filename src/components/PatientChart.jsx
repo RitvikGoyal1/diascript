@@ -49,7 +49,7 @@ export default function PatientChart({ patient, step }) {
           </div>
           <div className="bg-white/10 rounded-lg p-2 text-center">
             <div className="text-xs opacity-70">BMI</div>
-            <div className="font-bold">{patient.vitals.bmi}</div>
+            <div className="font-bold">{patient.physicalExam?.bmi ?? patient.vitals?.bmi}</div>
           </div>
         </div>
       </div>
@@ -64,25 +64,25 @@ export default function PatientChart({ patient, step }) {
           <div className="bg-slate-50 rounded-lg p-2">
             <div className="text-xs text-slate-500">Blood Pressure</div>
             <div className="font-semibold text-slate-800">
-              {patient.vitals.bp}
+              {patient.physicalExam?.bp ?? patient.vitals?.bp}
             </div>
           </div>
           <div className="bg-slate-50 rounded-lg p-2">
             <div className="text-xs text-slate-500">Heart Rate</div>
             <div className="font-semibold text-slate-800">
-              {patient.vitals.hr}
+              {patient.physicalExam?.hr ?? patient.vitals?.hr}
             </div>
           </div>
           <div className="bg-slate-50 rounded-lg p-2">
             <div className="text-xs text-slate-500">Weight</div>
             <div className="font-semibold text-slate-800">
-              {patient.vitals.weight}
+              {patient.physicalExam?.weight ?? patient.vitals?.weight}
             </div>
           </div>
           <div className="bg-slate-50 rounded-lg p-2">
             <div className="text-xs text-slate-500">BMI</div>
             <div className="font-semibold text-slate-800">
-              {patient.vitals.bmi} kg/m²
+              {patient.physicalExam?.bmi ?? patient.vitals?.bmi} kg/m²
             </div>
           </div>
         </div>
@@ -156,37 +156,39 @@ export default function PatientChart({ patient, step }) {
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-500">Insurance</span>
               <span className="font-medium text-slate-700">
-                {patient.sdoh.insurance}
+                {patient.socialHistory?.insurance ?? patient.sdoh?.insurance ?? "N/A"}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-500">Food Access</span>
               <span className="font-medium text-slate-700">
-                {patient.sdoh.foodAccess}
+                {patient.socialHistory?.foodAccess ?? patient.sdoh?.foodAccess ?? "N/A"}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-500">Cold Storage</span>
-              <span
-                className={`font-medium ${patient.sdoh.coldStorageAccess ? "text-emerald-600" : "text-red-600"}`}
-              >
-                {patient.sdoh.coldStorageAccess
-                  ? "Available"
-                  : "Not Available ⚠"}
+              <span className={`font-medium ${
+                (patient.socialHistory?.coldStorageAccess ?? patient.sdoh?.coldStorageAccess)
+                  ? "text-emerald-600" : "text-red-600"}`}>
+                {(patient.socialHistory?.coldStorageAccess ?? patient.sdoh?.coldStorageAccess)
+                  ? "Available" : "Not Available ⚠"}
               </span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-500">Transport Barrier</span>
-              <span
-                className={`font-medium ${patient.sdoh.transportBarrier ? "text-red-600" : "text-emerald-600"}`}
-              >
-                {patient.sdoh.transportBarrier ? "Yes ⚠" : "No"}
+              <span className={`font-medium ${
+                (patient.socialHistory?.transportBarrier ?? patient.sdoh?.transportBarrier)
+                  ? "text-red-600" : "text-emerald-600"}`}>
+                {(patient.socialHistory?.transportBarrier ?? patient.sdoh?.transportBarrier)
+                  ? "Yes ⚠" : "No"}
               </span>
             </div>
           </div>
-          <p className="text-sm text-emerald-800 mt-3 italic border-t border-emerald-200 pt-3">
-            {patient.sdoh.note}
-          </p>
+          {(patient.socialHistory?.sdohNote ?? patient.sdoh?.note) && (
+            <p className="text-sm text-emerald-800 mt-3 italic border-t border-emerald-200 pt-3">
+              {patient.socialHistory?.sdohNote ?? patient.sdoh?.note}
+            </p>
+          )}
         </div>
       )}
     </div>
