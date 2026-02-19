@@ -2,6 +2,7 @@ import { useState, useCallback } from "react";
 import "./index.css";
 import ApiKeySetup, { DEMO_KEY } from "./components/ApiKeySetup";
 import Level1Sandbox from "./components/Level1Sandbox";
+import Level2ComingSoon from "./components/Level2ComingSoon";
 import PatientChart from "./components/PatientChart";
 import DrugSelector from "./components/DrugSelector";
 import ConfidenceMeter from "./components/ConfidenceMeter";
@@ -35,7 +36,7 @@ export default function App() {
   const [apiKey, setApiKey] = useState(
     () => sessionStorage.getItem("ds_api_key") || "",
   );
-  const [currentLevel, setCurrentLevel] = useState(null); // null = home, "level1", "level3"
+  const [currentLevel, setCurrentLevel] = useState(null); // null = home, "level1", "level2", "level3"
   const [state, setState] = useState(INITIAL_STATE);
 
   const handleKeySubmit = useCallback((key) => {
@@ -254,10 +255,10 @@ export default function App() {
                   </div>
                 </div>
                 <button
-                  disabled
-                  className="w-full bg-slate-300 text-slate-600 font-bold py-3 rounded-lg cursor-not-allowed"
+                  onClick={() => setCurrentLevel("level2")}
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-lg transition-colors"
                 >
-                  Coming Soon
+                  Enter Level 2 →
                 </button>
               </div>
             </div>
@@ -341,6 +342,42 @@ export default function App() {
         </header>
 
         <Level1Sandbox />
+      </div>
+    );
+  }
+
+  // Level 2 - Coming Soon
+  if (currentLevel === "level2") {
+    return (
+      <div className="min-h-screen bg-linear-to-br from-orange-50 via-amber-50 to-yellow-50">
+        <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setCurrentLevel(null)}
+              className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors font-semibold"
+            >
+              ← Back to Levels
+            </button>
+            <div className="w-9 h-9 bg-orange-500 rounded-xl flex items-center justify-center">
+              <span className="text-white text-xs font-black">2</span>
+            </div>
+            <span className="font-black text-slate-800">
+              Level 2: Therapeutic Matching
+            </span>
+          </div>
+
+          <button
+            onClick={() => {
+              sessionStorage.removeItem("ds_api_key");
+              setApiKey("");
+            }}
+            className="text-xs text-slate-400 hover:text-slate-600 px-2 py-1.5 transition-colors"
+          >
+            Logout
+          </button>
+        </header>
+
+        <Level2ComingSoon />
       </div>
     );
   }

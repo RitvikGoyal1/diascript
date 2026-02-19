@@ -1,7 +1,8 @@
 /**
- * Comprehensive T2DM Drug Dataset
+ * Comprehensive T2DM Drug Dataset (Enhanced)
  * Used by AI to calculate effects, not hardcoded
  * Schema includes all required fields for physiological simulation
+ * Updated to include detailed dosing, clinical scenarios, and Level 3 integration
  */
 
 export const DRUG_DATASET = {
@@ -35,6 +36,16 @@ export const DRUG_DATASET = {
       acuteIllness: "Hold during dehydration/acute illness",
     },
     notes: "First-line therapy, weight neutral, synergistic with most agents",
+    dosing: {
+      initial: "500 mg once or twice daily with food",
+      titration: "Increase by 500 mg weekly as tolerated",
+      maximum: "2000 mg/day (1000 mg BID)",
+      extendedRelease: "Available as XR formulation to reduce GI side effects",
+    },
+    clinicalContext: {
+      monotherapy: "Preferred first-line for T2DM without ASCVD/HF/CKD",
+      scenarios: ["Newly diagnosed T2DM", "No comorbidities", "Cost-conscious patient"],
+    },
   },
 
   sglt2i: {

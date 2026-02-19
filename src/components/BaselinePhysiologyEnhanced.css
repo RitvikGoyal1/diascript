@@ -1,0 +1,292 @@
+/* Enhanced Baseline Physiology Styles */
+
+.baseline-enhanced-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border-radius: 16px;
+}
+
+.baseline-header {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.baseline-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.baseline-subtitle {
+  font-size: 1.1rem;
+  color: #475569;
+  font-weight: 500;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+/* Main Schematic Container */
+.schematic-container {
+  position: relative;
+  width: 100%;
+  height: 600px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+
+.schematic-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* Organ Blocks */
+.organ-block {
+  position: absolute;
+  width: 140px;
+  height: 90px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  transition: transform 0.3s ease;
+}
+
+.organ-block:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+}
+
+.organ-label {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #1e293b;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* Legend */
+.legend-container {
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.legend-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 0.5rem;
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.legend-arrow {
+  width: 50px;
+  height: 3px;
+  position: relative;
+}
+
+.legend-arrow::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.thick-red-arrow {
+  background: #d32f2f;
+  height: 5px;
+}
+
+.thick-red-arrow::after {
+  border-left-color: #d32f2f;
+}
+
+.thin-green-arrow {
+  background: #66bb6a;
+  height: 2px;
+}
+
+.thin-green-arrow::after {
+  border-left-color: #66bb6a;
+}
+
+.dashed-arrow {
+  background: repeating-linear-gradient(
+    to right,
+    #ec407a 0px,
+    #ec407a 8px,
+    transparent 8px,
+    transparent 14px
+  );
+  height: 3px;
+}
+
+.dashed-arrow::after {
+  border-left-color: #ec407a;
+}
+
+.normal-arrow {
+  background: #42a5f5;
+  height: 3px;
+}
+
+.normal-arrow::after {
+  border-left-color: #42a5f5;
+}
+
+.legend-item span {
+  font-size: 0.95rem;
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Legend Organs */
+.legend-organs {
+  margin-top: 1.5rem;
+}
+
+.legend-organs h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.75rem;
+}
+
+.legend-organs-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.legend-organ-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.legend-organ-box {
+  width: 30px;
+  height: 20px;
+  border-radius: 4px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+/* Explanation Box */
+.explanation-box {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border-left: 4px solid #3b82f6;
+}
+
+.explanation-box h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.explanation-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+.explanation-list li {
+  padding: 0.5rem 0;
+  color: #334155;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.explanation-list strong {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.explanation-note {
+  background: white;
+  padding: 1rem;
+  border-radius: 8px;
+  margin-top: 1rem;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.explanation-note strong {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .baseline-enhanced-container {
+    padding: 1rem;
+  }
+
+  .baseline-title {
+    font-size: 1.5rem;
+  }
+
+  .baseline-subtitle {
+    font-size: 1rem;
+  }
+
+  .schematic-container {
+    height: 400px;
+  }
+
+  .organ-block {
+    width: 100px;
+    height: 65px;
+  }
+
+  .organ-label {
+    font-size: 0.8rem;
+  }
+
+  .legend-grid {
+    grid-template-columns: 1fr;
+  }
+}

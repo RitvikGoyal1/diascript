@@ -90,12 +90,56 @@ export default function ReasoningLog({ entries }) {
                 </div>
               </div>
 
-              {/* Feedback */}
+              {/* Pendleton Feedback */}
               {entry.evaluation && (
                 <>
-                  <p className="text-xs text-slate-700 leading-relaxed mb-2">
-                    {entry.evaluation.feedback}
-                  </p>
+                  {/* What Went Well Section */}
+                  {entry.evaluation.pendletonFeedback?.whatWentWell && (
+                    <div className="mb-3 bg-white/50 rounded-lg p-2.5">
+                      <h4 className="text-xs font-bold text-green-700 mb-1.5 flex items-center gap-1">
+                        <span>✓</span> What Went Well
+                      </h4>
+                      <ul className="space-y-1">
+                        {entry.evaluation.pendletonFeedback.whatWentWell.map((item, i) => (
+                          <li key={i} className="text-xs text-slate-700 leading-relaxed flex gap-2">
+                            <span className="text-green-600">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* What Can Improve Section */}
+                  {entry.evaluation.pendletonFeedback?.whatCanImprove && (
+                    <div className="mb-3 bg-white/50 rounded-lg p-2.5">
+                      <h4 className="text-xs font-bold text-amber-700 mb-1.5 flex items-center gap-1">
+                        <span>↑</span> What Can Improve
+                      </h4>
+                      <ul className="space-y-1">
+                        {entry.evaluation.pendletonFeedback.whatCanImprove.map((item, i) => (
+                          <li key={i} className="text-xs text-slate-700 leading-relaxed flex gap-2">
+                            <span className="text-amber-600">•</span>
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Detailed Rationale (if new format) */}
+                  {entry.evaluation.detailedRationale && (
+                    <p className="text-xs text-slate-700 leading-relaxed mb-2 bg-white/50 rounded-lg p-2.5">
+                      <span className="font-semibold">Rationale:</span> {entry.evaluation.detailedRationale}
+                    </p>
+                  )}
+
+                  {/* Legacy feedback field (fallback) */}
+                  {!entry.evaluation.pendletonFeedback && entry.evaluation.feedback && (
+                    <p className="text-xs text-slate-700 leading-relaxed mb-2">
+                      {entry.evaluation.feedback}
+                    </p>
+                  )}
 
                   {/* Calibration */}
                   {entry.evaluation.calibrationNote && (

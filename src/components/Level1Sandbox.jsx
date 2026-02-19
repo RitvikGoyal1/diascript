@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import BaselinePhysiology from "./BaselinePhysiology";
-import DrugSandbox from "./DrugSandbox";
+import BaselinePhysiologyEnhanced from "./BaselinePhysiologyEnhanced";
+import DrugSandboxFlow from "./DrugSandboxFlow";
+import ComparisonScreen from "./ComparisonScreen";
 import "./Level1Sandbox.css";
 
 export default function Level1Sandbox() {
@@ -44,7 +45,7 @@ export default function Level1Sandbox() {
       <div className="level1-content">
         {screen === "baseline" && (
           <div className="screen-content">
-            <BaselinePhysiology />
+            <BaselinePhysiologyEnhanced />
             <div className="screen-footer">
               <p>
                 This is the untreated Type 2 Diabetes state. Observe how the
@@ -61,12 +62,12 @@ export default function Level1Sandbox() {
 
         {screen === "sandbox" && (
           <div className="screen-content">
-            <DrugSandbox />
+            <DrugSandboxFlow />
             <div className="screen-footer">
               <p>
-                Select drug families on the left. Watch how each drug modifies
-                physiological pathways. Combine multiple drugs to see
-                interactive effects computed from the dataset.
+                Select a drug family on the left. Watch how it modifies
+                physiological pathways and observe the real-time effects on
+                different organs.
               </p>
             </div>
           </div>
@@ -83,22 +84,6 @@ export default function Level1Sandbox() {
             </div>
           </div>
         )}
-      </div>
-    </div>
-  );
-}
-
-function ComparisonScreen() {
-  return (
-    <div className="comparison-container">
-      <div className="coming-soon-placeholder">
-        <div className="placeholder-icon">⚖️</div>
-        <h2>Compare Mechanism Layers</h2>
-        <p>Coming soon: Side-by-side comparison of drug combinations</p>
-        <p style={{ fontSize: "0.9rem", color: "#64748b", marginTop: "1rem" }}>
-          This screen will let you overlay multiple drug effects and see
-          combined outcomes, contraindications, and trade-offs at a glance.
-        </p>
       </div>
     </div>
   );
