@@ -1,0 +1,88 @@
+.baseline-container {
+  width: 100%;
+  background: #f8f9fa;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.baseline-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.baseline-header h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 0.5rem 0;
+}
+
+.baseline-description {
+  font-size: 1.125rem;
+  color: #475569;
+  margin: 0;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.baseline-canvas {
+  display: block;
+  margin: 0 auto;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  max-width: 1000px;
+}
+
+.baseline-legend {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: white;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  max-width: 1000px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.baseline-legend h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.legend-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.legend-swatch {
+  flex-shrink: 0;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 2px;
+}
+
+.legend-swatch.legend-dashed {
+  background: white;
+  border-top: 2px dashed #ff69b4;
+}
+
+.legend-item span {
+  font-size: 0.95rem;
+  color: #475569;
+  line-height: 1.4;
+}
